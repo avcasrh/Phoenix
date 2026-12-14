@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#101116" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Carteira Virtual</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-container">
+    <!-- Topo -->
+    <header class="top-bar">
+      <button class="faq-btn" id="openFaqBtn">
+        <span class="faq-icon">?</span>
+        <span id="faqText">Perguntas frequ...</span>
+      </button>
+    </header>
+
+    <!-- Saldo Principal (Clique abre o Menu Secreto) -->
+    <main class="main-content">
+      <div class="balance-section" id="secretTrigger" title="Toque para abrir o menu secreto">
+        <div class="balance-value">
+          <span id="balanceNumber">0,00</span>
+          <span id="balanceCurrency" class="currency-accent">USD</span>
+        </div>
+        <div class="green-pill-indicator"></div>
+      </div>
+
+      <!-- Banner de Notificação ou Backup -->
+      <div id="bannerContainer"></div>
+
+      <!-- Lista de Transações ou Estado Vazio -->
+      <div id="contentArea" class="content-area"></div>
+    </main>
+
+    <!-- Barra Inferior -->
+    <nav class="bottom-nav">
+      <button class="nav-item nav-settings" id="settingsBtn" aria-label="Configurações">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        </svg>
+      </button>
+      <div class="nav-divider"></div>
+      <button class="nav-item nav-action" id="receiveBtn">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="7 11 12 16 17 11"></polyline>
+          <polyline points="7 7 12 12 17 7"></polyline>
+          <path d="M4 19h16v2H4z"></path>
+        </svg>
+        <span id="receiveLabel">Receber</span>
+      </button>
+      <div class="nav-divider"></div>
+      <button class="nav-item nav-action" id="sendBtn">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+          <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+          <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+          <path d="M14 14h3v3h-3zM19 14h2v2h-2zM14 19h2v2h-2zM18 18h3v3h-3z"></path>
+        </svg>
+        <span id="sendLabel">Enviar</span>
+      </button>
+      <div class="bottom-green-bar" id="bottomGreenBar"></div>
+    </nav>
+  </div>
+
+  <!-- MODAL: MENU SECRETO -->
+  <div class="modal-overlay" id="secretModal">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2>Menu Secreto da Carteira</h2>
+        <button class="close-btn" id="closeSecretModal">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        <!-- Configuração de Moeda e Cotação -->
+        <section class="panel-section">
+          <h3>Moeda & Conversão</h3>
+          <div class="row-between">
+            <label>Moeda exibida na tela:</label>
+            <div class="segmented-control">
+              <button type="button" id="setCurrencyUSD" class="seg-btn">USD</button>
+              <button type="button" id="setCurrencySAT" class="seg-btn">SAT</button>
+            </div>
+          </div>
+          <div class="input-group">
+            <label for="btcPriceInput">Cotação do Bitcoin (1 BTC em USD):</label>
+            <input type="number" id="btcPriceInput" step="100" min="1" />
+            <small id="ratePreview" class="hint"></small>
+          </div>
+          <div class="row-between">
+            <label>Idioma dos botões e textos:</label>
+            <div class="segmented-control">
+              <button type="button" id="setLangPT" class="seg-btn">PT-BR</button>
+              <button type="button" id="setLangEN" class="seg-btn">EN</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Ajuste Rápido de Saldo Total -->
+        <section class="panel-section">
+          <h3>Ajustar Saldo Total</h3>
+          <p class="hint">Digite o valor total na moeda escolhida abaixo. A carteira fará a conversão e ajustará o saldo automaticamente.</p>
+          <div class="input-row">
+            <input type="number" id="quickBalanceInput" step="any" placeholder="Ex: 107100 ou 100.50" />
+            <select id="quickBalanceCurrency">
+              <option value="SAT">SAT</option>
+              <option value="USD">USD</option>
+            </select>
+            <button type="button" id="applyQuickBalanceBtn" class="primary-btn">Aplicar</button>
+          </div>
+        </section>
+
+        <!-- Banners e Interface -->
+        <section class="panel-section">
+          <h3>Interface</h3>
+          <div class="checkbox-row">
+            <label><input type="checkbox" id="toggleNotifBanner" /> Banner "Ativar notificações do Android (+1)"</label>
+          </div>
+          <div class="checkbox-row">
+            <label><input type="checkbox" id="toggleBackupBanner" /> Banner "Backup your wallet..."</label>
+          </div>
+          <div class="checkbox-row">
+            <label><input type="checkbox" id="toggleBottomBar" /> Barra verde inferior</label>
+          </div>
+        </section>
+
+        <!-- Gerenciador de Transações -->
+        <section class="panel-section">
+          <div class="row-between">
+            <h3>Transações (Entradas e Saídas)</h3>
+            <button type="button" id="addTxBtn" class="primary-btn small">+ Nova</button>
+          </div>
+
+          <!-- Formulário de Transação -->
+          <div class="tx-form" id="txForm" style="display: none;">
+            <input type="hidden" id="txEditId" />
+            <div class="form-grid">
+              <label>Nome / Título:</label>
+              <input type="text" id="txTitle" placeholder="Ex: Refund from PM" />
+
+              <label>Subtítulo / Tempo:</label>
+              <input type="text" id="txTime" placeholder="Ex: just now, 3 horas atrás" />
+
+              <label>Tipo:</label>
+              <select id="txType">
+                <option value="in">Entrada (+)</option>
+                <option value="out">Saída (-)</option>
+              </select>
+
+              <label>Moeda do valor:</label>
+              <select id="txCurrency">
+                <option value="SAT">SAT</option>
+                <option value="USD">USD</option>
+              </select>
+
+              <label>Valor:</label>
+              <input type="number" id="txValue" step="any" placeholder="Ex: 3400" />
+
+              <label>Ícone:</label>
+              <select id="txIcon">
+                <option value="check">Check verde (padrão)</option>
+                <option value="link">On-chain (corrente)</option>
+              </select>
+            </div>
+            <small id="txConversionPreview" class="hint"></small>
+            <div class="form-actions">
+              <button type="button" id="saveTxBtn" class="primary-btn">Salvar Transação</button>
+              <button type="button" id="cancelTxBtn" class="secondary-btn">Cancelar</button>
+            </div>
+          </div>
+
+          <div id="txManagerList" class="tx-manager-list"></div>
+        </section>
+
+        <!-- Presets e Dados -->
+        <section class="panel-section">
+          <h3>Atalhos e Dados</h3>
+          <div class="preset-buttons">
+            <button type="button" id="presetEmptyBtn" class="secondary-btn">Estado 0,00 (Foto 1/2)</button>
+            <button type="button" id="presetDemoBtn" class="secondary-btn">Carregar Exemplo 107,100 sat (Foto 3)</button>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: FAQ -->
+  <div class="modal-overlay" id="faqModal">
+    <div class="modal-sheet small-sheet">
+      <div class="modal-header">
+        <h2>Perguntas frequentes</h2>
+        <button class="close-btn" id="closeFaqModal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p><strong>Como alterar o saldo e as transações?</strong><br>Toque no valor principal da carteira no topo da tela para abrir o menu secreto.</p>
+        <p><strong>Como funciona a conversão?</strong><br>Você pode cadastrar valores em USD ou em SAT. O aplicativo converte automaticamente usando a cotação do Bitcoin configurada.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: RECEBER / ENVIAR -->
+  <div class="modal-overlay" id="actionModal">
+    <div class="modal-sheet small-sheet">
+      <div class="modal-header">
+        <h2 id="actionModalTitle">Receber</h2>
+        <button class="close-btn" id="closeActionModal">&times;</button>
+      </div>
+      <div class="modal-body" id="actionModalBody"></div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
